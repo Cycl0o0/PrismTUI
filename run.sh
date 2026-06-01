@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # PrismTUI launcher — builds (if needed) and runs the chosen implementation.
-#   ./run.sh <lang>   where lang ∈ python go rust c cpp java js ruby bash perl
+#   ./run.sh <lang>   lang ∈ python go rust c cpp java js ruby bash perl php cs tcl lua
 set -euo pipefail
 cd "$(dirname "$0")"
 lang=${1:-}
@@ -16,8 +16,12 @@ case "$lang" in
   ruby)   exec ruby ruby/monitor.rb ;;
   bash)   exec bash bash/monitor.sh ;;
   perl)   exec perl perl/monitor.pl ;;
+  php)    exec php php/monitor.php ;;
+  cs)     mcs -out:/tmp/prismtui-cs.exe cs/Monitor.cs && exec mono /tmp/prismtui-cs.exe ;;
+  tcl)    exec tclsh tcl/monitor.tcl ;;
+  lua)    exec luajit lua/monitor.lua ;;
   *)
     echo "PrismTUI — pick an implementation:" >&2
-    echo "  ./run.sh {python|go|rust|c|cpp|java|js|ruby|bash|perl}" >&2
+    echo "  ./run.sh {python|go|rust|c|cpp|java|js|ruby|bash|perl|php|cs|tcl|lua}" >&2
     exit 2 ;;
 esac
