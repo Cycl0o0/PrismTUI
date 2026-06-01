@@ -1,0 +1,13 @@
+# Build artifacts
+/bin/
+*.class
+*.rmeta
+*.o
+*.out
+__pycache__/
+*.pyc
+
+# Temp / editor
+*.swp
+*~
+.DS_Store
