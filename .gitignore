@@ -6,6 +6,8 @@
 *.out
 __pycache__/
 *.pyc
+*.hi
+erl_crash.dump
 
 # Temp / editor
 *.swp

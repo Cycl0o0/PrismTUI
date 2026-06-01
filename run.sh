@@ -20,8 +20,10 @@ case "$lang" in
   cs)     mcs -out:/tmp/prismtui-cs.exe cs/Monitor.cs && exec mono /tmp/prismtui-cs.exe ;;
   tcl)    exec tclsh tcl/monitor.tcl ;;
   lua)    exec luajit lua/monitor.lua ;;
+  hs)     ghc -O2 -outputdir /tmp/hsbuild -o /tmp/prismtui-hs hs/Monitor.hs >/dev/null && exec /tmp/prismtui-hs ;;
+  elixir) exec elixir elixir/monitor.exs ;;
   *)
     echo "PrismTUI — pick an implementation:" >&2
-    echo "  ./run.sh {python|go|rust|c|cpp|java|js|ruby|bash|perl|php|cs|tcl|lua}" >&2
+    echo "  ./run.sh {python|go|rust|c|cpp|java|js|ruby|bash|perl|php|cs|tcl|lua|hs|elixir}" >&2
     exit 2 ;;
 esac

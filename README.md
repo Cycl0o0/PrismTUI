@@ -1,6 +1,6 @@
 # PrismTUI 🌈
 
-The **same** terminal system-monitor, reimplemented in 14 languages — a
+The **same** terminal system-monitor, reimplemented in 16 languages — a
 playground for comparing how each language handles raw terminal I/O, ANSI
 rendering, `/proc` parsing, and a render loop. No TUI frameworks, no external
 dependencies: every version uses raw ANSI escapes and `stty`/native raw mode.
@@ -21,7 +21,7 @@ follows to the cell.
 ## Run any implementation
 
 ```sh
-./run.sh python   # or: go rust c cpp java js ruby bash perl php cs tcl lua
+./run.sh python   # or: go rust c cpp java js ruby bash perl php cs tcl lua hs elixir
 ```
 
 `q` quits · `p` pauses. (Linux only — reads `/proc/stat` and `/proc/meminfo`.)
@@ -44,23 +44,25 @@ follows to the cell.
 | C#     | `cs/Monitor.cs`       | `mcs cs/Monitor.cs -out:m.exe && mono m.exe`     |
 | Tcl    | `tcl/monitor.tcl`     | `tclsh tcl/monitor.tcl`                           |
 | Lua    | `lua/monitor.lua`     | `luajit lua/monitor.lua`                          |
+| Haskell| `hs/Monitor.hs`       | `ghc -O2 hs/Monitor.hs -o m && ./m`              |
+| Elixir | `elixir/monitor.exs`  | `elixir elixir/monitor.exs`                       |
 
-`make` builds the compiled ones into `bin/`; `make check` syntax-checks all 14.
+`make` builds the compiled ones into `bin/`; `make check` syntax-checks all 16.
 
 ## How they differ (the interesting part)
 
 | Concern        | Approach taken                                                        |
 |----------------|-----------------------------------------------------------------------|
-| Raw mode       | `stty` shell-out (Py/Go/Rust/Perl/Bash/PHP/C#/Tcl/Lua), `termios` (C/C++), native (Node/Ruby), `available()` poll (Java) |
-| Input read     | `VTIME` 0.2 s blocking read for most; Node & **Tcl** use the event loop; Java/PHP poll; **Lua** & **C#** call libc `read()` directly (FFI / P/Invoke) to dodge buffered-stdio and Mono's terminfo driver |
-| Loop structure | imperative loop everywhere except **Tcl**, which is genuinely event-driven (`fileevent` + `after` timers + `vwait`) |
+| Raw mode       | `stty` shell-out (Py/Go/Rust/Perl/Bash/PHP/C#/Tcl/Lua/Haskell/Elixir), `termios` (C/C++), native (Node/Ruby), `available()` poll (Java) |
+| Input read     | `VTIME` 0.2 s blocking read for most; Node & **Tcl** use the event loop; Java/PHP poll; **Haskell** uses `hReady`; **Lua** & **C#** call libc `read()` directly (FFI / P/Invoke); **Elixir** spawns a reader *process* that blocks and messages the main loop |
+| Paradigm       | imperative everywhere except **Tcl** (event-driven: `fileevent` + `after` + `vwait`), **Haskell** (pure functional, state threaded through a recursive `IO` loop), and **Elixir** (BEAM actor model, message-passing) |
 | Time zone      | native localtime in most; **Rust** and **PHP** have no/UTC-default tz, so they read the offset once via `date +%z` |
-| Unicode width  | padding computed from **cell counts**, not byte length (matters in C/Bash/Perl/PHP/Lua) |
+| Unicode/output | padding from **cell counts** not byte length (C/Bash/Perl/PHP/Lua); **Elixir** writes raw to `/dev/stdout` to dodge OTP 28's tty re-encoding |
 
-All 14 are `gem`/crate/module/NuGet-free — they need only a stock interpreter or
-compiler. Verified rendering an identical frame on Void Linux: Python 3.14, Go,
-Rust 1.95, GCC 14 (C/C++), OpenJDK 21, Node 24, Ruby 3.4, Bash 5.3, Perl 5,
-PHP, Mono/C# (`mcs`), Tcl 8.6, LuaJIT.
+All 16 are `gem`/crate/module/NuGet/hex-free — they need only a stock
+interpreter or compiler. Verified rendering an identical frame on Void Linux:
+Python 3.14, Go, Rust 1.95, GCC 14 (C/C++), OpenJDK 21, Node 24, Ruby 3.4,
+Bash 5.3, Perl 5, PHP, Mono/C# (`mcs`), Tcl 8.6, LuaJIT, GHC 9.8, Elixir 1.19.
 
 ## License
 

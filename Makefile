@@ -4,7 +4,7 @@ CXX     ?= g++
 BIN     := bin
 
 .PHONY: all clean check
-all: $(BIN)/prismtui-c $(BIN)/prismtui-cpp $(BIN)/prismtui-rs $(BIN)/prismtui-go java/Monitor.class $(BIN)/prismtui-cs.exe
+all: $(BIN)/prismtui-c $(BIN)/prismtui-cpp $(BIN)/prismtui-rs $(BIN)/prismtui-go java/Monitor.class $(BIN)/prismtui-cs.exe $(BIN)/prismtui-hs
 
 $(BIN):
 	mkdir -p $(BIN)
@@ -27,6 +27,9 @@ java/Monitor.class: java/Monitor.java
 $(BIN)/prismtui-cs.exe: cs/Monitor.cs | $(BIN)
 	mcs -out:$@ $<
 
+$(BIN)/prismtui-hs: hs/Monitor.hs | $(BIN)
+	ghc -O2 -outputdir $(BIN)/hsbuild -o $@ $<
+
 # Syntax/compile check every implementation without running it.
 check:
 	python3 -m py_compile python/monitor.py        && echo "python  OK"
@@ -42,6 +45,8 @@ check:
 	mcs   -out:/tmp/prismtui-cs.exe cs/Monitor.cs   && echo "cs      OK"
 	luajit -e "assert(loadfile('lua/monitor.lua'))" && echo "lua     OK"
 	echo 'set _ 0' | tclsh && echo "tcl     OK (tclsh has no syntax-only mode; runtime-verified)"
+	ghc   -fno-code -v0 hs/Monitor.hs               && echo "haskell OK"
+	elixir -e 'Code.string_to_quoted!(File.read!("elixir/monitor.exs"))' && echo "elixir  OK"
 
 clean:
 	rm -rf $(BIN) java/*.class
